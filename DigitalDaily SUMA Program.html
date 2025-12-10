@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>DAILY SUMA PROGRAM – Digital</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 10px;
+      background-color: #f5f5f5;
+      font-size: 12px;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 0 0 6px 0;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .btn-primary   { background-color: #007bff; color: #fff; }
+    .btn-success   { background-color: #28a745; color: #fff; }
+    .btn-danger    { background-color: #dc3545; color: #fff; }
+
+    label {
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    input[type="date"] {
+      padding: 4px;
+      font-size: 11px;
+    }
+
+    /* Layout de líneas */
+    .lines-container {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .line-block {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .line-title {
+      font-weight: bold;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .line-subtitle {
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+    }
+
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 2px 3px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    .uvc-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      padding: 2px 3px;
+      font-size: 10px;
+    }
+
+    .cell-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .status-select {
+      flex: 1 1 auto;
+      font-size: 9px;
+      padding: 2px 2px;
+      border-radius: 2px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: none;
+      background-color: #fff;
+    }
+
+    .initials-input {
+      flex: 0 0 32px;
+      max-width: 32px;
+      font-size: 9px;
+      padding: 1px 2px;
+      border-radius: 2px;
+      border: 1px solid #ccc;
+      text-transform: uppercase;
+      box-sizing: border-box;
+    }
+
+    /* Colores de estado */
+    .status-completed {
+      background-color: #d4edda;
+      border-color: #28a745;
+    }
+
+    .status-nokit {
+      background-color: #fff3cd;
+      border-color: #ffc107;
+    }
+
+    .status-notpicked {
+      background-color: #f8d7da;
+      border-color: #dc3545;
+    }
+
+    .status-addedlate {
+      background-color: #d1ecf1;
+      border-color: #17a2b8;
+    }
+
+    /* Parte inferior: comentarios + totales + usuarios */
+    .bottom-container {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .comments-block,
+    .totals-block,
+    .users-block {
+      background: #ffffff;
+      border: 1px solid #cccccc;
+      border-radius: 4px;
+      padding: 4px;
+    }
+
+    .block-title {
+      font-weight: bold;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 90px;
+      box-sizing: border-box;
+      font-size: 11px;
+      border: 1px solid #ccc;
+      border-radius: 3px;
+      padding: 4px;
+    }
+
+    .totals-table, .users-table {
+      font-size: 10px;
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .totals-table th, .totals-table td,
+    .users-table th, .users-table td {
+      border: 1px solid #e0e0e0;
+      padding: 2px 3px;
+      text-align: center;
+    }
+
+    .totals-footer {
+      font-size: 10px;
+      text-align: right;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div>
+      <h1>DAILY SUMA PROGRAM – Digital</h1>
+    </div>
+    <div>
+      <label for="dateInput">Date:</label>
+      <input type="date" id="dateInput" />
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button id="saveBtn" class="btn-primary">💾 Save (this date)</button>
+    <button id="backupBtn" class="btn-success">⬇️ Download backup</button>
+    <button id="clearBtn" class="btn-danger">🧹 Clear this date</button>
+  </div>
+
+  <div class="lines-container" id="linesContainer">
+    <!-- Las tablas se generan con JS -->
+  </div>
+
+  <div class="bottom-container">
+    <!-- Comments -->
+    <div class="comments-block">
+      <div class="block-title">Comments</div>
+      <textarea id="comments" data-save="1" placeholder="No fast track @ 6:00am, no 2BL50, 2FL01 kit carts, etc."></textarea>
+    </div>
+
+    <!-- Totals -->
+    <div class="totals-block">
+      <div class="block-title">Totals</div>
+      <table class="totals-table">
+        <thead>
+          <tr>
+            <th>Picked</th>
+            <th>Not Picked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td id="pickedCount">0</td>
+            <td id="notPickedCount">0</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="totals-footer">
+        TOTAL: <span id="totalCount">0</span>
+      </div>
+    </div>
+
+    <!-- Users -->
+    <div class="users-block">
+      <div class="block-title">Users</div>
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>Picked By</th>
+            <th>Total Picked</th>
+          </tr>
+        </thead>
+        <tbody id="usersBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    /******** CONFIGURACIÓN DE LÍNEAS ********/
+    const linesConfig = [
+      { id: "L30",  title: "LINE 30",      subtitle: "UVC # / 2BK01",                            carts: ["2BK01"] },
+      { id: "L31",  title: "LINE 31",      subtitle: "UVC # / 2BK51 / 2BK52",                    carts: ["2BK51", "2BK52"] },
+      { id: "L32",  title: "LINE 32",      subtitle: "UVC # / 2DK01 / 2DK02 / 2DK03",            carts: ["2DK01", "2DK02", "2DK03"] },
+      { id: "L33",  title: "LINE 33",      subtitle: "UVC # / 2FK01",                            carts: ["2FK01"] },
+      { id: "L35",  title: "LINE 35",      subtitle: "UVC # / 2FK51 / 2FK52",                    carts: ["2FK51", "2FK52"] },
+      { id: "L60",  title: "LINE 60",      subtitle: "UVC # / 3BK01",                            carts: ["3BK01"] },
+      { id: "L61",  title: "LINE 61",      subtitle: "UVC # / 3DK01 / 3DK02 / 3DK03 / 3DK04",    carts: ["3DK01", "3DK02", "3DK03", "3DK04"] },
+      { id: "L62A", title: "LINE 62 (A)",  subtitle: "UVC # / 3GK01 / 3GK02 / 3GK03",            carts: ["3GK01", "3GK02", "3GK03"] },
+      { id: "L62B", title: "LINE 62 (B)",  subtitle: "UVC # / 3GK04 / 3GK05 / 3GK06",            carts: ["3GK04", "3GK05", "3GK06"] },
+      { id: "L65",  title: "LINE 65",      subtitle: "UVC # / 3FK01 / 3FK02 / 3FK03 / 3FK04",    carts: ["3FK01", "3FK02", "3FK03", "3FK04"] }
+    ];
+
+    const STORAGE_PREFIX = "DailySumaProgram:";
+
+    /******** CONSTRUCCIÓN DE LAS TABLAS ********/
+    function buildLines() {
+      const container = document.getElementById("linesContainer");
+      container.innerHTML = "";
+
+      linesConfig.forEach(cfg => {
+        const block = document.createElement("div");
+        block.className = "line-block";
+        block.dataset.line = cfg.id;
+
+        const title = document.createElement("div");
+        title.className = "line-title";
+        title.textContent = cfg.title;
+        block.appendChild(title);
+
+        const subtitle = document.createElement("div");
+        subtitle.className = "line-subtitle";
+        subtitle.textContent = cfg.subtitle;
+        block.appendChild(subtitle);
+
+        const table = document.createElement("table");
+        const thead = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+
+        const thNum = document.createElement("th");
+        thNum.textContent = "#";
+        headerRow.appendChild(thNum);
+
+        const thUvc = document.createElement("th");
+        thUvc.textContent = "UVC #";
+        headerRow.appendChild(thUvc);
+
+        cfg.carts.forEach(cart => {
+          const th = document.createElement("th");
+          th.textContent = cart;
+          headerRow.appendChild(th);
+        });
+
+        thead.appendChild(headerRow);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+
+        for (let row = 1; row <= 5; row++) {
+          const tr = document.createElement("tr");
+
+          const tdNum = document.createElement("td");
+          tdNum.textContent = row;
+          tr.appendChild(tdNum);
+
+          const tdUvc = document.createElement("td");
+          const uvcInput = document.createElement("input");
+          uvcInput.type = "text";
+          uvcInput.className = "uvc-input";
+          uvcInput.id = `${cfg.id}-UVC-${row}`;
+          uvcInput.setAttribute("data-save", "1");
+          tdUvc.appendChild(uvcInput);
+          tr.appendChild(tdUvc);
+
+          cfg.carts.forEach(cart => {
+            const td = document.createElement("td");
+            const wrapper = document.createElement("div");
+            wrapper.className = "cell-wrapper";
+
+            const select = document.createElement("select");
+            select.className = "status-select";
+            select.id = `${cfg.id}-${cart}-${row}-status`;
+            select.dataset.line = cfg.id;
+            select.dataset.row = row;
+            select.dataset.cart = cart;
+            select.setAttribute("data-save", "1");
+
+            const values = ["", "completed", "notpicked", "nokit", "addedlate"];
+            const labels = {
+              "": "",
+              "completed": "completed",
+              "notpicked": "not picked",
+              "nokit": "nokit",
+              "addedlate": "added late"
+            };
+
+            values.forEach(val => {
+              const opt = document.createElement("option");
+              opt.value = val;
+              opt.textContent = labels[val];
+              select.appendChild(opt);
+            });
+
+            const initInput = document.createElement("input");
+            initInput.type = "text";
+            initInput.className = "initials-input";
+            initInput.id = `${cfg.id}-${cart}-${row}-init`;
+            initInput.maxLength = 3;
+            initInput.dataset.line = cfg.id;
+            initInput.dataset.row = row;
+            initInput.dataset.cart = cart;
+            initInput.setAttribute("data-save", "1");
+
+            wrapper.appendChild(select);
+            wrapper.appendChild(initInput);
+            td.appendChild(wrapper);
+            tr.appendChild(td);
+          });
+
+          tbody.appendChild(tr);
+        }
+
+        table.appendChild(tbody);
+        block.appendChild(table);
+        container.appendChild(block);
+      });
+    }
+
+    /******** UTILIDADES DE FECHA / STORAGE ********/
+    function getStorageKey() {
+      const dateInput = document.getElementById("dateInput");
+      const d = dateInput.value || "no-date";
+      return STORAGE_PREFIX + d;
+    }
+
+    function collectData() {
+      const data = {};
+      document.querySelectorAll("[data-save]").forEach(el => {
+        data[el.id] = el.value;
+      });
+      return data;
+    }
+
+    function applyData(data) {
+      if (!data) return;
+      Object.entries(data).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+      });
+    }
+
+    function saveCurrentDate(showAlert = true) {
+      const key = getStorageKey();
+      const data = collectData();
+      localStorage.setItem(key, JSON.stringify(data));
+      if (showAlert) {
+        alert("Saved for " + (document.getElementById("dateInput").value || "this date"));
+      }
+      updateSummary();
+    }
+
+    function loadCurrentDate() {
+      const key = getStorageKey();
+      const raw = localStorage.getItem(key);
+
+      document.querySelectorAll("[data-save]").forEach(el => {
+        el.value = "";
+      });
+
+      if (raw) {
+        try {
+          const data = JSON.parse(raw);
+          applyData(data);
+        } catch (e) {
+          console.error("Error parsing saved data", e);
+        }
+      }
+
+      updateSummary();
+    }
+
+    function clearCurrentDate() {
+      if (!confirm("Clear all data for this date?")) return;
+      const key = getStorageKey();
+      localStorage.removeItem(key);
+      document.querySelectorAll("[data-save]").forEach(el => {
+        el.value = "";
+      });
+      updateSummary();
+    }
+
+    function downloadBackup() {
+      const data = collectData();
+      const payload = {
+        date: document.getElementById("dateInput").value || null,
+        savedAt: new Date().toISOString(),
+        data
+      };
+
+      const json = JSON.stringify(payload, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      const dateStr = document.getElementById("dateInput").value || "no-date";
+      a.download = `DailySUMA_${dateStr}.json`;
+      a.href = URL.createObjectURL(blob);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    /******** TOTALES Y USERS ********/
+    function updateSummary() {
+      let picked = 0;
+      let notPicked = 0;
+      const users = {};
+
+      document.querySelectorAll(".status-select").forEach(select => {
+        const value = select.value;
+        select.classList.remove("status-completed","status-nokit","status-notpicked","status-addedlate");
+
+        if (!value) return;
+
+        if (value === "completed") {
+          picked++;
+          select.classList.add("status-completed");
+        } else if (value === "nokit") {
+          notPicked++;
+          select.classList.add("status-nokit");
+        } else if (value === "notpicked") {
+          notPicked++;
+          select.classList.add("status-notpicked");
+        } else if (value === "addedlate") {
+          notPicked++;
+          select.classList.add("status-addedlate");
+        } else {
+          notPicked++;
+        }
+
+        if (value === "completed") {
+          const initInput = document.getElementById(select.id.replace("-status", "-init"));
+          if (initInput) {
+            const initials = initInput.value.trim().toUpperCase();
+            if (initials) {
+              initInput.value = initials;
+              users[initials] = (users[initials] || 0) + 1;
+            }
+          }
+        }
+      });
+
+      document.getElementById("pickedCount").textContent = picked;
+      document.getElementById("notPickedCount").textContent = notPicked;
+      document.getElementById("totalCount").textContent = picked + notPicked;
+
+      const tbody = document.getElementById("usersBody");
+      tbody.innerHTML = "";
+      Object.keys(users).sort().forEach(init => {
+        const tr = document.createElement("tr");
+        const tdUser = document.createElement("td");
+        tdUser.textContent = init;
+        const tdCount = document.createElement("td");
+        tdCount.textContent = users[init];
+        tr.appendChild(tdUser);
+        tr.appendChild(tdCount);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /******** INIT ********/
+    function initDate() {
+      const dateInput = document.getElementById("dateInput");
+      if (!dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+      loadCurrentDate();
+    }
+
+    function attachHandlers() {
+      document.getElementById("saveBtn").addEventListener("click", () => saveCurrentDate(true));
+      document.getElementById("backupBtn").addEventListener("click", downloadBackup);
+      document.getElementById("clearBtn").addEventListener("click", clearCurrentDate);
+      document.getElementById("dateInput").addEventListener("change", loadCurrentDate);
+
+      document.addEventListener("change", evt => {
+        if (evt.target.classList.contains("status-select") ||
+            evt.target.classList.contains("initials-input") ||
+            evt.target.id === "comments") {
+          saveCurrentDate(false);
+        }
+      });
+
+      document.addEventListener("input", evt => {
+        if (evt.target.classList.contains("status-select") ||
+            evt.target.classList.contains("initials-input") ||
+            evt.target.id === "comments") {
+          updateSummary();
+        }
+      });
+
+      document.addEventListener("keydown", evt => {
+        const t = evt.target;
+        if (evt.key === "Enter" &&
+            (t.tagName === "INPUT" || t.tagName === "TEXTAREA")) {
+          evt.preventDefault();
+          t.blur();
+          updateSummary();
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      buildLines();
+      attachHandlers();
+      initDate();
+      updateSummary();
+    });
+  </script>
+</body>
+</html>
